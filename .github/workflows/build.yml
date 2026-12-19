@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +23,10 @@ jobs:
         with:
           name: OledMono-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish APK as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk OledMono-debug.apk
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" OledMono-debug.apk --title "OLED Mono build ${{ github.run_number }}" --notes "Debug APK built from commit ${{ github.sha }}"

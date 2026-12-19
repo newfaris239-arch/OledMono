@@ -18,7 +18,7 @@ import java.util.zip.ZipOutputStream
 /**
  * Exports generated tiles two ways:
  *
- *  1. A ZIP laid out like an icon-pack project (`res/drawable-nodpi/*.png` + `appfilter.xml`).
+ *  1. A ZIP laid out like an icon-pack project (`res/drawable-nodpi/NAME.png` + `appfilter.xml`).
  *     NOTE: Nova/Lawnchair/etc. install icon packs as APKs. The ZIP is the *source* for such a pack
  *     (drop it into any open-source icon-pack template and build), it is not directly installable.
  *  2. Loose PNGs saved to Pictures/OLED Mono (Android 10+), which any launcher can use through its
@@ -117,7 +117,7 @@ class IconPackExporter(
         val README = """
             OLED Mono icon pack (source layout)
             ===================================
-            res/drawable-nodpi/*.png   192px monochrome tiles
+            res/drawable-nodpi/NAME.png   192px monochrome tiles
             res/xml/appfilter.xml      component -> drawable mapping (ADW/Nova format)
             assets/appfilter.xml       same file, for templates that read from assets
 

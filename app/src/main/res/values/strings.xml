@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">OLED Mono</string>
+    <string name="launcher_label">OLED Mono Home</string>
 </resources>

@@ -21,10 +21,11 @@ import com.oledmono.app.ui.components.MonoTabBar
 import com.oledmono.app.ui.screens.GalleryScreen
 import com.oledmono.app.ui.screens.GuideScreen
 import com.oledmono.app.ui.screens.IconsScreen
+import com.oledmono.app.ui.screens.LauncherTabScreen
 import com.oledmono.app.ui.screens.OnboardingScreen
 import com.oledmono.app.ui.screens.PreviewScreen
 
-private val TABS = listOf("Walls", "Preview", "Icons", "Guide")
+private val TABS = listOf("Walls", "Preview", "Icons", "Launcher", "Guide")
 
 /** Root composable: onboarding gate, tab host, and the one-shot event collector. */
 @Composable
@@ -61,6 +62,7 @@ fun OledMonoApp(vm: MainViewModel = viewModel()) {
                     0 -> GalleryScreen(vm, onOpenPreview = { tab = 1 })
                     1 -> PreviewScreen(vm)
                     2 -> IconsScreen(vm)
+                    3 -> LauncherTabScreen(vm)
                     else -> GuideScreen()
                 }
             }

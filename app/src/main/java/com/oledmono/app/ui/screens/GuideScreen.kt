@@ -31,6 +31,11 @@ private val GUIDE = listOf(
             "that layer are not changed. OLED Mono\u2019s own icon includes one."
     ),
     GuideItem(
+        "Native", "OLED Mono launcher",
+        "The Launcher tab turns this app into a real home screen. Once you pick it as the default home app, " +
+            "every icon on the home screen, dock and drawer is a black tile with a white glyph, over your wallpaper."
+    ),
+    GuideItem(
         "Launcher", "Icon packs",
         "Nova, Lawnchair, Niagara, Smart Launcher and similar launchers apply icon packs to every app. Pixel " +
             "Launcher and stock One UI Home do not. The exported ZIP is the source for a pack, so it must be built into an APK " +

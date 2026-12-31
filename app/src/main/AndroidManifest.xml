@@ -4,6 +4,9 @@
     <!-- Normal (install-time) permission: lets the app call WallpaperManager.setBitmap(). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
+    <!-- A launcher must list every installed app (and resolve default apps for first-run layout). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
     <!-- Package visibility without QUERY_ALL_PACKAGES (which Play restricts). -->
     <queries>
         <intent>
@@ -30,6 +33,25 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The launcher: selectable as the default home app. -->
+        <activity
+            android:name=".LauncherActivity"
+            android:exported="true"
+            android:label="@string/launcher_label"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
+            android:taskAffinity=""
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.OledMono.Launcher"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

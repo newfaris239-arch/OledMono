@@ -5,9 +5,13 @@ package com.oledmono.app.ui.launcher
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,6 +58,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -120,6 +125,8 @@ private class ItemActions(
     val hide: (String) -> Unit,
     val info: (AppEntry) -> Unit,
     val uninstall: (AppEntry) -> Unit,
+    val changeIcon: (AppEntry) -> Unit,
+    val resetIcon: (String) -> Unit,
 )
 
 private fun Context.safeStart(intent: Intent) {
@@ -176,7 +183,13 @@ fun LauncherScreen(
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
-    val actions = remember(vm, context) {
+    var pickTarget by remember { mutableStateOf<AppEntry?>(null) }
+    var pickedUri by remember { mutableStateOf<Uri?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) pickedUri = uri else pickTarget = null
+    }
+
+    val actions = remember(vm, context, picker) {
         ItemActions(
             open = { context.safeStart(LauncherIntents.launch(it)) },
             move = { moving = it },
@@ -187,6 +200,41 @@ fun LauncherScreen(
             hide = { vm.hide(it); toast("Hidden. Restore it in launcher settings.") },
             info = { context.safeStart(LauncherIntents.appInfo(it.packageName)) },
             uninstall = { context.safeStart(LauncherIntents.uninstall(it.packageName)) },
+            changeIcon = {
+                pickTarget = it
+                pickedUri = null
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            resetIcon = { vm.resetCustomIcon(it); toast("Icon reset") },
+        )
+    }
+
+    val target = pickTarget
+    val uri = pickedUri
+    if (target != null && uri != null) {
+        val finish = { pickTarget = null; pickedUri = null }
+        AlertDialog(
+            onDismissRequest = { finish() },
+            containerColor = Mono.Ink900,
+            titleContentColor = Mono.White,
+            textContentColor = Mono.TextMuted,
+            title = { Text("Icon for ${target.label}") },
+            text = { Text("Make the picture black & white to match the theme, or keep its colors.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.setCustomIcon(target, uri, true) { ok -> toast(if (ok) "Icon changed" else "Couldn\u2019t use that image") }
+                    finish()
+                }) { Text("BLACK & WHITE", color = Mono.White) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        vm.setCustomIcon(target, uri, false) { ok -> toast(if (ok) "Icon changed" else "Couldn\u2019t use that image") }
+                        finish()
+                    }) { Text("ORIGINAL", color = Mono.White) }
+                    TextButton(onClick = { finish() }) { Text("CANCEL", color = Mono.TextMuted) }
+                }
+            },
         )
     }
 
@@ -532,7 +580,8 @@ private fun AppIconCell(
 ) {
     var menu by remember { mutableStateOf(false) }
     val px = with(LocalDensity.current) { ICON_DP.dp.roundToPx() }
-    val bmp by produceState<Bitmap?>(null, app.key, settings.monoIcons, settings.iconBorder, px) {
+    val custom by vm.customIcons.collectAsStateWithLifecycle()
+    val bmp by produceState<Bitmap?>(null, app.key, settings.monoIcons, settings.iconBorder, px, custom[app.key]) {
         value = vm.icon(app, px)
     }
 
@@ -599,6 +648,8 @@ private fun AppIconCell(
                     if (!onDock && !dockFull) MenuRow("Add to dock") { menu = false; actions.addToDock(app.key) }
                 }
             }
+            MenuRow("Change icon") { menu = false; actions.changeIcon(app) }
+            if (custom.containsKey(app.key)) MenuRow("Reset icon") { menu = false; actions.resetIcon(app.key) }
             MenuRow("App info") { menu = false; actions.info(app) }
             MenuRow("Uninstall") { menu = false; actions.uninstall(app) }
             if (where != Where.DOCK) MenuRow("Hide") { menu = false; actions.hide(app.key) }

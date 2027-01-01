@@ -45,6 +45,23 @@ class LauncherStore(context: Context) {
 
     fun saveHidden(keys: Set<String>) = sp.edit { putStringSet("hidden", keys.toSet()) }
 
+    /** App key -> file name (inside filesDir/custom_icons) of a user-chosen icon. */
+    fun customIcons(): Map<String, String> {
+        val raw = sp.getString("custom_icons", null) ?: return emptyMap()
+        return try {
+            val o = JSONObject(raw)
+            o.keys().asSequence().associateWith { o.getString(it) }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun saveCustomIcons(map: Map<String, String>) {
+        val o = JSONObject()
+        map.forEach { (k, v) -> o.put(k, v) }
+        sp.edit { putString("custom_icons", o.toString()) }
+    }
+
     fun loadSettings(): LauncherSettings = LauncherSettings(
         monoIcons = sp.getBoolean("mono_icons", true),
         iconBorder = sp.getBoolean("icon_border", true),
